@@ -3,888 +3,1364 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VMS - Visual Mapping System | Multi-Projector Calibration</title>
+  <title>VMS — Multi-Projector Calibration by Contrast Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
-    * {
+    *, *::before, *::after {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
 
     :root {
-      --primary: #7c3aed;
-      --primary-dark: #6d28d9;
-      --secondary: #0ea5e9;
-      --secondary-dark: #0284c7;
-      --bg-dark: #0f172a;
-      --bg-card: #1e293b;
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --border: #334155;
-      --accent-1: #06b6d4;
-      --accent-2: #8b5cf6;
+      --bg: #0b0b0b;
+      --text: #f2efe8;
+      --text-dim: rgba(242, 239, 232, 0.5);
+      --text-muted: rgba(242, 239, 232, 0.28);
+      --accent: #d2ff00;
+      --accent-dim: rgba(210, 255, 0, 0.12);
+      --accent-glow: rgba(210, 255, 0, 0.25);
+      --border: rgba(242, 239, 232, 0.08);
+      --border-bright: rgba(242, 239, 232, 0.14);
+      --card-bg: rgba(242, 239, 232, 0.03);
+      --card-hover: rgba(210, 255, 0, 0.04);
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: linear-gradient(135deg, var(--bg-dark) 0%, #1a2744 50%, var(--bg-dark) 100%);
-      color: var(--text-primary);
+      font-family: 'IBM Plex Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* Header & Navigation */
+    /* ─── CANVAS HERO BACKGROUND ──────────────────── */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* ─── NAVIGATION ──────────────────────────────── */
     header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      z-index: 1000;
-    }
-
-    nav {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 1rem 2rem;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.25rem 2.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    header.scrolled {
+      background: rgba(11, 11, 11, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom-color: var(--border);
     }
 
     .logo {
-      font-size: 1.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 2rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      color: var(--text-secondary);
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.12em;
+      color: var(--text);
       text-decoration: none;
-      font-size: 0.95rem;
-      transition: color 0.3s ease;
     }
 
-    .nav-links a:hover {
-      color: var(--secondary);
+    .logo span {
+      color: var(--accent);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    nav a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--accent);
+      color: var(--accent) !important;
+      border-radius: 2px;
+      transition: background 0.2s, color 0.2s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent) !important;
+      color: var(--bg) !important;
     }
 
     @media (max-width: 768px) {
-      .nav-links {
-        display: none;
-      }
+      nav ul { display: none; }
+      header { padding: 1rem 1.5rem; }
     }
 
-    /* Hero Section */
+    /* ─── HERO ────────────────────────────────────── */
     .hero {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 6rem 2rem;
-      text-align: center;
       position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 2.5rem 6rem;
       overflow: hidden;
     }
 
-    .hero::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      right: -10%;
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(124, 58, 237, 0.15) 0%, transparent 70%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .hero::after {
-      content: '';
-      position: absolute;
-      bottom: -50%;
-      left: -10%;
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, transparent 70%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .hero-content {
+    .hero-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 4rem);
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 1.5rem;
-      background: linear-gradient(135deg, var(--text-primary) 0%, var(--secondary) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .hero-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
 
-    .hero-subtitle {
-      font-size: 1.5rem;
-      color: var(--text-secondary);
-      max-width: 700px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.5;
-    }
-
-    .cta-button {
+    .hero-eyebrow::before {
+      content: '';
       display: inline-block;
-      padding: 0.875rem 2.5rem;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-2) 100%);
-      color: white;
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 6.5vw, 5.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+      font-weight: 300;
+      color: var(--text-dim);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      padding: 0.875rem 2rem;
+      background: var(--accent);
+      color: #0b0b0b;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       text-decoration: none;
-      border-radius: 0.5rem;
-      font-weight: 600;
-      transition: all 0.3s ease;
       border: none;
       cursor: pointer;
-      font-size: 1rem;
+      border-radius: 2px;
+      transition: opacity 0.2s, transform 0.2s;
     }
 
-    .cta-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.4);
+    .btn-primary:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
     }
 
-    /* Problem/Solution Section */
-    .problem-solution {
-      max-width: 1200px;
-      margin: 4rem auto;
-      padding: 4rem 2rem;
-      background: rgba(30, 41, 59, 0.5);
-      border: 1px solid var(--border);
-      border-radius: 1rem;
+    .btn-ghost {
+      display: inline-block;
+      padding: 0.875rem 2rem;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--border-bright);
+      border-radius: 2px;
+      transition: color 0.2s, border-color 0.2s;
     }
 
-    .section-title {
-      font-size: 2.5rem;
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: rgba(242, 239, 232, 0.35);
+    }
+
+    .hero-stat-row {
+      display: flex;
+      gap: 3rem;
+      margin-top: 4rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .hero-stat span {
+      display: block;
+    }
+
+    .hero-stat .val {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
       font-weight: 700;
-      text-align: center;
-      margin-bottom: 3rem;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.35rem;
     }
 
-    .problem-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 2rem;
-      margin-bottom: 4rem;
+    .hero-stat .lbl {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
-    .problem-card {
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid var(--border);
-      padding: 2rem;
-      border-radius: 0.75rem;
-      transition: all 0.3s ease;
-    }
-
-    .problem-card:hover {
-      border-color: var(--primary);
-      background: rgba(124, 58, 237, 0.1);
-    }
-
-    .problem-icon {
-      font-size: 2.5rem;
-      margin-bottom: 1rem;
-    }
-
-    .problem-card h3 {
-      font-size: 1.25rem;
-      margin-bottom: 0.75rem;
-      color: var(--text-primary);
-    }
-
-    .problem-card p {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-    }
-
-    .solution-highlight {
-      text-align: center;
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
-      padding: 2rem;
-      border-radius: 0.75rem;
-      border-left: 4px solid var(--primary);
-    }
-
-    .solution-highlight h3 {
-      color: var(--secondary);
-      margin-bottom: 1rem;
-      font-size: 1.5rem;
-    }
-
-    .solution-highlight p {
-      color: var(--text-secondary);
-      max-width: 600px;
+    /* ─── SECTION COMMON ──────────────────────────── */
+    section {
+      padding: 7rem 2.5rem;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
-    /* Features Section */
-    .features {
-      max-width: 1200px;
-      margin: 4rem auto;
-      padding: 2rem;
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
 
+    .section-label::before {
+      content: '';
+      display: inline-block;
+      width: 1.5rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .section-intro {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      max-width: 540px;
+      line-height: 1.75;
+      margin-bottom: 4rem;
+    }
+
+    /* ─── DIVIDER LINE ────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0;
+    }
+
+    /* ─── PROBLEM SECTION ─────────────────────────── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .problem-card {
+      padding: 2.5rem;
+      background: var(--card-bg);
+      transition: background 0.3s;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.55s ease, transform 0.55s ease, background 0.3s;
+    }
+
+    .problem-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .problem-card:hover {
+      background: var(--card-hover);
+    }
+
+    .problem-icon {
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      opacity: 0.8;
+    }
+
+    .problem-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+      line-height: 1.25;
+    }
+
+    .problem-card p {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.75;
+    }
+
+    .problem-card .quote {
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--accent);
+      margin-top: 1rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--accent);
+      opacity: 0.85;
+    }
+
+    /* ─── SOLUTION SECTION ────────────────────────── */
+    .solution-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .solution-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+
+    .solution-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-top: 2.5rem;
+    }
+
+    .solution-list li {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.65;
+      opacity: 0;
+      transform: translateX(-16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .solution-list li.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .solution-list .icon {
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 2px;
+      background: var(--accent-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-top: 0.1rem;
+    }
+
+    .solution-list strong {
+      color: var(--text);
+      font-weight: 500;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .price-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: 2.5rem;
+      padding: 1rem 1.75rem;
+      background: var(--accent-dim);
+      border: 1px solid rgba(210, 255, 0, 0.25);
+      border-radius: 3px;
+    }
+
+    .price-pill .amount {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .price-pill .note {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* ─── 3D CANVAS SECTION ───────────────────────── */
+    .canvas-section {
+      padding: 0;
+      max-width: 100%;
+      margin: 0;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      background: #080808;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-label {
+      position: absolute;
+      bottom: 2rem;
+      left: 2.5rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .canvas-label span {
+      color: var(--accent);
+    }
+
+    /* ─── FEATURES SECTION ────────────────────────── */
     .feature-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 2rem;
-      margin-top: 2rem;
-    }
-
-    .feature-item {
-      background: rgba(30, 41, 59, 0.8);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
       border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+
+    .feature-card {
       padding: 2rem;
-      border-radius: 0.75rem;
-      transition: all 0.3s ease;
+      background: var(--card-bg);
+      transition: background 0.3s;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease, background 0.3s;
     }
 
-    .feature-item:hover {
-      border-color: var(--accent-1);
-      transform: translateY(-4px);
-      background: rgba(6, 182, 212, 0.1);
+    .feature-card.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
-    .feature-icon {
-      font-size: 2rem;
+    .feature-card:hover {
+      background: var(--card-hover);
+    }
+
+    .feature-glyph {
+      font-size: 1.1rem;
+      color: var(--accent);
       margin-bottom: 1rem;
-      height: 2.5rem;
+      display: block;
     }
 
-    .feature-item h3 {
-      font-size: 1.15rem;
-      margin-bottom: 0.75rem;
-      color: var(--text-primary);
-    }
-
-    .feature-item p {
+    .feature-card h3 {
+      font-family: 'Syne', sans-serif;
       font-size: 0.95rem;
-      color: var(--text-secondary);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
     }
 
-    /* Comparison Table */
-    .comparison {
+    .feature-card p {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    /* ─── WORKS WITH ──────────────────────────────── */
+    .works-with-section {
+      padding: 5rem 2.5rem;
       max-width: 1200px;
-      margin: 4rem auto;
-      padding: 2rem;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .works-with-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .media-server-row {
+      display: flex;
+      gap: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .media-badge {
+      flex: 1;
+      min-width: 120px;
+      padding: 1.4rem 1rem;
+      border-right: 1px solid var(--border);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: var(--card-bg);
+      transition: background 0.25s, color 0.25s;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .media-badge:last-child { border-right: none; }
+
+    .media-badge:hover {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* ─── COMPARISON TABLE ────────────────────────── */
+    .comparison-section {
+      padding: 7rem 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .comparison-scroll {
+      overflow-x: auto;
+      margin-top: 3rem;
+      -webkit-overflow-scrolling: touch;
     }
 
     .comparison-table {
       width: 100%;
+      min-width: 640px;
       border-collapse: collapse;
-      background: rgba(30, 41, 59, 0.8);
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: 4px;
       overflow: hidden;
-      margin-top: 2rem;
     }
 
     .comparison-table th {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-2) 100%);
-      color: white;
-      padding: 1.25rem;
+      padding: 1rem 1.25rem;
       text-align: left;
-      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: rgba(242, 239, 232, 0.02);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comparison-table th.vms-col {
+      color: var(--accent);
+      background: rgba(210, 255, 0, 0.04);
     }
 
     .comparison-table td {
-      padding: 1rem 1.25rem;
+      padding: 0.9rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-dim);
       border-bottom: 1px solid var(--border);
-      color: var(--text-secondary);
     }
 
-    .comparison-table tr:hover {
-      background: rgba(124, 58, 237, 0.05);
+    .comparison-table tr:last-child td { border-bottom: none; }
+
+    .comparison-table td:first-child {
+      color: var(--text);
+      font-weight: 400;
     }
 
-    .checkmark {
-      color: #10b981;
-      font-weight: bold;
-    }
-
-    .cross {
-      color: #ef4444;
-      font-weight: bold;
-    }
-
-    .comparison-table .vms-row {
-      color: var(--secondary);
+    .comparison-table td.vms-col {
+      color: var(--text);
+      background: rgba(210, 255, 0, 0.025);
       font-weight: 500;
     }
 
-    /* Pricing Section */
-    .pricing {
-      max-width: 1200px;
-      margin: 4rem auto;
-      padding: 4rem 2rem;
-      background: rgba(30, 41, 59, 0.5);
-      border: 1px solid var(--border);
-      border-radius: 1rem;
-      text-align: center;
+    .comparison-table tr:hover td { background: rgba(242, 239, 232, 0.02); }
+    .comparison-table tr:hover td.vms-col { background: rgba(210, 255, 0, 0.045); }
+
+    .yes { color: var(--accent); }
+    .no { color: rgba(242, 239, 232, 0.25); }
+
+    /* ─── PERSONAS SECTION ────────────────────────── */
+    .personas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
     }
 
-    .pricing-content {
-      max-width: 600px;
+    @media (max-width: 768px) {
+      .personas-grid { grid-template-columns: 1fr; }
+    }
+
+    .persona-card {
+      padding: 2rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--card-bg);
+      transition: border-color 0.25s, background 0.25s;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.55s ease, transform 0.55s ease, border-color 0.25s, background 0.25s;
+    }
+
+    .persona-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .persona-card:hover {
+      border-color: rgba(210, 255, 0, 0.2);
+      background: var(--card-hover);
+    }
+
+    .persona-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+
+    .persona-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+
+    .persona-card p {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    /* ─── CTA SECTION ─────────────────────────────── */
+    .cta-section {
+      padding: 7rem 2.5rem;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
-    .pricing p {
-      color: var(--text-secondary);
-      margin: 1.5rem 0;
-      font-size: 1.1rem;
+    .cta-block {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
     }
 
-    .price-highlight {
-      font-size: 2.5rem;
+    .cta-block::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .cta-block h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
       font-weight: 700;
-      background: linear-gradient(135deg, var(--secondary) 0%, var(--accent-1) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin: 1rem 0;
-    }
-
-    .price-subtitle {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      margin-bottom: 2rem;
-    }
-
-    /* Integrations */
-    .integrations {
-      max-width: 1200px;
-      margin: 4rem auto;
-      padding: 2rem;
-      text-align: center;
-    }
-
-    .integrations-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 1.5rem;
-      margin-top: 2rem;
-    }
-
-    .integration-badge {
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid var(--border);
-      padding: 1.5rem;
-      border-radius: 0.75rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-      transition: all 0.3s ease;
-    }
-
-    .integration-badge:hover {
-      border-color: var(--secondary);
-      background: rgba(14, 165, 233, 0.1);
-      color: var(--secondary);
-    }
-
-    /* CTA Section */
-    .cta-section {
-      max-width: 800px;
-      margin: 5rem auto;
-      padding: 4rem 2rem;
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, rgba(14, 165, 233, 0.2) 100%);
-      border: 1px solid var(--border);
-      border-radius: 1rem;
-      text-align: center;
-    }
-
-    .cta-section h2 {
-      font-size: 2rem;
-      margin-bottom: 1.5rem;
-      color: var(--text-primary);
-    }
-
-    .cta-section p {
-      color: var(--text-secondary);
-      margin-bottom: 2rem;
-      font-size: 1.1rem;
-    }
-
-    .email-form {
-      display: flex;
-      gap: 0.5rem;
+      color: var(--text);
       margin-bottom: 1rem;
-      flex-wrap: wrap;
-      justify-content: center;
     }
 
-    .email-input {
-      flex: 1;
-      min-width: 250px;
-      padding: 0.875rem 1.25rem;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      color: var(--text-primary);
-      font-size: 1rem;
-      transition: border-color 0.3s ease;
+    .cta-block p {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.75;
     }
 
-    .email-input:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: rgba(15, 23, 42, 0.9);
+    @media (max-width: 600px) {
+      .cta-block { padding: 3rem 1.5rem; }
     }
 
-    .email-input::placeholder {
-      color: var(--text-secondary);
-    }
-
-    /* Footer */
+    /* ─── FOOTER ──────────────────────────────────── */
     footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2.5rem;
+      max-width: 100%;
+    }
+
+    .footer-inner {
       max-width: 1200px;
-      margin: 6rem auto 0;
-      padding: 4rem 2rem;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--text-secondary);
-    }
-
-    .footer-content {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 2rem;
-      margin-bottom: 3rem;
-      text-align: left;
+      flex-wrap: wrap;
     }
 
-    .footer-section h4 {
-      color: var(--text-primary);
-      margin-bottom: 1rem;
-      font-size: 1rem;
+    .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
     }
 
-    .footer-section ul {
-      list-style: none;
+    .footer-brand span {
+      color: var(--accent);
     }
 
-    .footer-section a {
-      color: var(--text-secondary);
+    .footer-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    .footer-meta a {
+      color: var(--text-dim);
       text-decoration: none;
-      transition: color 0.3s ease;
-      display: block;
-      margin-bottom: 0.5rem;
-      font-size: 0.9rem;
+      transition: color 0.2s;
     }
 
-    .footer-section a:hover {
-      color: var(--secondary);
+    .footer-meta a:hover { color: var(--accent); }
+
+    @media (max-width: 560px) {
+      .footer-meta { text-align: left; }
     }
 
-    .footer-bottom {
-      padding-top: 2rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.9rem;
+    /* ─── FADE-IN UTILITY ─────────────────────────── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
-    .footer-bottom p {
-      margin-bottom: 0.5rem;
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .hero {
-        padding: 3rem 1.5rem;
-      }
-
-      .hero h1 {
-        font-size: 2rem;
-      }
-
-      .hero-subtitle {
-        font-size: 1.1rem;
-      }
-
-      .section-title {
-        font-size: 1.75rem;
-      }
-
-      .comparison-table {
-        font-size: 0.9rem;
-      }
-
-      .comparison-table th,
-      .comparison-table td {
-        padding: 0.75rem;
-      }
-
-      .email-form {
-        flex-direction: column;
-      }
-
-      .email-input {
-        width: 100%;
-        min-width: 100%;
-      }
-
-      .footer-content {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-
-      .footer-section a {
-        display: inline;
-        margin: 0 1rem 0 0;
-      }
-    }
-
-    /* Smooth animations */
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .hero-content {
-      animation: fadeInUp 0.8s ease-out;
-    }
-
-    .problem-card,
-    .feature-item {
-      animation: fadeInUp 0.6s ease-out forwards;
-    }
-
-    .problem-card:nth-child(1) { animation-delay: 0.1s; }
-    .problem-card:nth-child(2) { animation-delay: 0.2s; }
-    .problem-card:nth-child(3) { animation-delay: 0.3s; }
-
-    .feature-item:nth-child(1) { animation-delay: 0.1s; }
-    .feature-item:nth-child(2) { animation-delay: 0.2s; }
-    .feature-item:nth-child(3) { animation-delay: 0.3s; }
-    .feature-item:nth-child(4) { animation-delay: 0.4s; }
-    .feature-item:nth-child(5) { animation-delay: 0.5s; }
-    .feature-item:nth-child(6) { animation-delay: 0.6s; }
   </style>
 </head>
 <body>
-  <!-- Header -->
-  <header>
+
+  <!-- ─── HEADER ──────────────────────────────────── -->
+  <header id="site-header">
+    <a href="#" class="logo">VMS <span>·</span> CS</a>
     <nav>
-      <div class="logo">VMS</div>
-      <ul class="nav-links">
+      <ul>
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#solution">Solution</a></li>
         <li><a href="#features">Features</a></li>
-        <li><a href="#comparison">Comparison</a></li>
-        <li><a href="#integrations">Integrations</a></li>
-        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#comparison">Compare</a></li>
+        <li><a href="mailto:info@contraststudio.net?subject=VMS%20Early%20Access" class="nav-cta">Early Access</a></li>
       </ul>
     </nav>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <h1>Professional Multi-Projector Calibration<br>Made Simple</h1>
-      <p class="hero-subtitle">
-        Automate multi-projector alignment with camera-based Gray Code calibration. Get perfectly blended surfaces in minutes, not hours.
-      </p>
-      <a href="mailto:info@contraststudio.net?subject=VMS%20Early%20Access%20Request" class="cta-button">Request Early Access</a>
+  <!-- ─── HERO ─────────────────────────────────────── -->
+  <div class="hero" style="position:relative;">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-inner">
+      <p class="hero-eyebrow">Contrast Studio — VMS</p>
+      <h1>Multi-Projector<br>Calibration.<br><em>Solved.</em></h1>
+      <p class="hero-sub">Camera-based auto-alignment in minutes, not hours.<br>Works with any projector. Exports to any media server.</p>
+      <div class="hero-actions">
+        <a href="mailto:info@contraststudio.net?subject=VMS%20Early%20Access%20Request" class="btn-primary">Request Early Access</a>
+        <a href="#solution" class="btn-ghost">See How It Works</a>
+      </div>
+      <div class="hero-stat-row">
+        <div class="hero-stat">
+          <span class="val">&lt;15min</span>
+          <span class="lbl">Full Calibration</span>
+        </div>
+        <div class="hero-stat">
+          <span class="val">$299</span>
+          <span class="lbl">vs $5K–50K+</span>
+        </div>
+        <div class="hero-stat">
+          <span class="val">Any Brand</span>
+          <span class="lbl">No Lock-In</span>
+        </div>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Problem/Solution Section -->
-  <section class="problem-solution">
-    <h2 class="section-title">The Projection Alignment Problem</h2>
+  <hr class="divider">
 
+  <!-- ─── THE PROBLEM ──────────────────────────────── -->
+  <section id="problem">
+    <div class="section-label">01 — The Problem</div>
+    <h2>Projection mapping is broken<br>for most of the industry.</h2>
+    <p class="section-intro">
+      Talk to any event tech director. Calibration day is the one everyone dreads.
+      Too long, too expensive, too risky.
+    </p>
     <div class="problem-grid">
       <div class="problem-card">
-        <div class="problem-icon">⏱️</div>
-        <h3>Manual Alignment Takes Hours</h3>
-        <p>Traditional projector blending requires technicians to manually adjust each projector, calibrate by eye, and iterate—consuming valuable production time.</p>
+        <div class="problem-icon">⏳</div>
+        <h3>Manual calibration takes hours</h3>
+        <p>Technicians align projectors point by point, by eye, under show pressure. One mis-step and you start over. A four-projector setup can swallow an entire setup day.</p>
+        <p class="quote">"We arrived at 6am. Calibration wasn't done until 3pm."</p>
       </div>
       <div class="problem-card">
-        <div class="problem-icon">💰</div>
-        <h3>Enterprise Tools Are Expensive</h3>
-        <p>Industry-standard solutions cost $5K+. Only enterprise productions can afford them, leaving SMBs and rental companies stuck with manual workarounds.</p>
+        <div class="problem-icon">◈</div>
+        <h3>Enterprise tools cost €5K–50K+</h3>
+        <p>Christie Mystique and VIOSO are industry gold standards — and priced for stadium-scale budgets. Rental companies, smaller studios, and independent artists simply can't justify the entry cost.</p>
+        <p class="quote">"The tool costs more than our projector budget."</p>
       </div>
       <div class="problem-card">
-        <div class="problem-icon">🔒</div>
-        <h3>Locked to Specific Projector Brands</h3>
-        <p>Many calibration tools only work with Christie, Barco, or proprietary systems. You're locked into their ecosystem and can't mix brands.</p>
+        <div class="problem-icon">◉</div>
+        <h3>No real-time preview before show day</h3>
+        <p>You can't see how your mapped surface looks until you're on-site. Corrections discovered during a show are a nightmare. There's no "rehearsal mode" that matches reality.</p>
+        <p class="quote">"We only discover problems when the client is watching."</p>
       </div>
-    </div>
-
-    <div class="solution-highlight">
-      <h3>VMS Changes the Game</h3>
-      <p>
-        VMS automates multi-projector calibration using intelligent camera-based structured light analysis.
-        Calibrate any projector, any brand, in minutes. Export to every major media server. Affordable enough for every production.
-      </p>
     </div>
   </section>
 
-  <!-- Features Section -->
-  <section class="features" id="features">
-    <h2 class="section-title">Key Features</h2>
+  <hr class="divider">
 
+  <!-- ─── THE SOLUTION ─────────────────────────────── -->
+  <section id="solution">
+    <div class="section-label">02 — The Solution</div>
+    <div class="solution-layout">
+      <div>
+        <h2>Camera-based.<br>Brand-agnostic.<br>Affordable.</h2>
+        <div class="price-pill">
+          <span class="amount">$299–499</span>
+          <span class="note">one-time license · all media servers</span>
+        </div>
+      </div>
+      <div>
+        <ul class="solution-list">
+          <li>
+            <span class="icon">◉</span>
+            <span><strong>Gray Code structured light calibration</strong>A reference camera captures projected patterns and builds a precise pixel-accurate map of each projector's geometry. No manual point-placing required.</span>
+          </li>
+          <li>
+            <span class="icon">⚡</span>
+            <span><strong>Works with any projector brand</strong>Christie, Panasonic, Barco, Sony, Epson — it doesn't matter. VMS talks to the surface, not the hardware spec sheet.</span>
+          </li>
+          <li>
+            <span class="icon">→</span>
+            <span><strong>MPCDI export to all major media servers</strong>TouchDesigner, Disguise, Resolume, Pixera, Notch, MadMapper — one export format, every workflow covered.</span>
+          </li>
+          <li>
+            <span class="icon">◆</span>
+            <span><strong>Real-time 3D surface preview (coming)</strong>Visualise your projection surface in 3D before arriving on-site. See geometry, blend zones, and brightness uniformity before call time.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── 3D CANVAS ─────────────────────────────────── -->
+  <div class="canvas-section">
+    <div class="canvas-wrapper">
+      <canvas id="three-canvas"></canvas>
+      <div class="canvas-label">3D surface preview — <span>interactive · drag to rotate</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ─── FEATURES ─────────────────────────────────── -->
+  <section id="features">
+    <div class="section-label">03 — Features</div>
+    <h2>Everything in one workflow.</h2>
+    <p class="section-intro">Six core capabilities designed around how real productions actually run.</p>
     <div class="feature-grid">
-      <div class="feature-item">
-        <div class="feature-icon">📷</div>
-        <h3>Camera-Based Calibration</h3>
-        <p>Capture actual projected output with a reference camera. No guessing, no eye calibration—pure optical measurement.</p>
+      <div class="feature-card">
+        <span class="feature-glyph">◉</span>
+        <h3>Auto-Calibration</h3>
+        <p>Camera-based Gray Code capture builds a pixel map in minutes. No manual corner-pinning, no eye calibration.</p>
       </div>
-      <div class="feature-item">
-        <div class="feature-icon">💡</div>
-        <h3>Gray Code Structured Light</h3>
-        <p>Advanced structured light patterns decode projector geometry with sub-pixel precision. Fast, accurate, and robust across surfaces.</p>
+      <div class="feature-card">
+        <span class="feature-glyph">→</span>
+        <h3>MPCDI Export</h3>
+        <p>Industry-standard export format. Drop the output file into Resolume, Disguise, Pixera or any MPCDI-compatible server.</p>
       </div>
-      <div class="feature-item">
-        <div class="feature-icon">🎯</div>
-        <h3>Brand-Agnostic</h3>
-        <p>Works with any projector from any manufacturer. Mix Christie, Panasonic, Barco, Sony—whatever your rental inventory has.</p>
+      <div class="feature-card">
+        <span class="feature-glyph">⚡</span>
+        <h3>Brand Agnostic</h3>
+        <p>Mix projector brands freely. VMS measures the actual output — hardware specs are irrelevant.</p>
       </div>
-      <div class="feature-item">
-        <div class="feature-icon">📦</div>
-        <h3>Industry Standard MPCDI Export</h3>
-        <p>Export calibration data in MPCDI format. Load directly into Resolume, Disguise, Pixera, Notch, and other professional media servers.</p>
+      <div class="feature-card">
+        <span class="feature-glyph">◆</span>
+        <h3>3D Surface Preview</h3>
+        <p>Visualise curved, angled and irregular surfaces in 3D with calibration data overlaid. Know before you go.</p>
       </div>
-      <div class="feature-item">
-        <div class="feature-icon">⚡</div>
-        <h3>Minutes, Not Hours</h3>
-        <p>Full calibration and blending setup in under 15 minutes. Set up and break down faster. More time to focus on creative work.</p>
+      <div class="feature-card">
+        <span class="feature-glyph">⏱</span>
+        <h3>Fast Setup</h3>
+        <p>Full four-projector calibration in under 15 minutes. More time for creative work, less time staring at test patterns.</p>
       </div>
-      <div class="feature-item">
-        <div class="feature-icon">💻</div>
-        <h3>TouchDesigner Native</h3>
-        <p>Built with integration in mind. Works seamlessly with TouchDesigner, Disguise, Resolume, Pixera, and Notch out of the box.</p>
+      <div class="feature-card">
+        <span class="feature-glyph">⬡</span>
+        <h3>Media Server Integration</h3>
+        <p>Built-in support for every major media server workflow. Not an afterthought — designed-in from day one.</p>
       </div>
     </div>
   </section>
 
-  <!-- Comparison Section -->
-  <section class="comparison" id="comparison">
-    <h2 class="section-title">How VMS Stacks Up</h2>
+  <hr class="divider">
 
-    <table class="comparison-table">
-      <thead>
-        <tr>
-          <th>Feature</th>
-          <th class="vms-row">VMS</th>
-          <th>Christie Mystique</th>
-          <th>VIOSO</th>
-          <th>MadMapper</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Automated Calibration</strong></td>
-          <td class="vms-row checkmark">✓</td>
-          <td class="checkmark">✓</td>
-          <td class="checkmark">✓</td>
-          <td class="cross">✗</td>
-        </tr>
-        <tr>
-          <td><strong>Brand-Agnostic</strong></td>
-          <td class="vms-row checkmark">✓</td>
-          <td class="cross">✗</td>
-          <td class="checkmark">✓</td>
-          <td class="checkmark">✓</td>
-        </tr>
-        <tr>
-          <td><strong>MPCDI Export</strong></td>
-          <td class="vms-row checkmark">✓</td>
-          <td class="cross">✗</td>
-          <td class="checkmark">✓</td>
-          <td class="cross">✗</td>
-        </tr>
-        <tr>
-          <td><strong>Price (USD)</strong></td>
-          <td class="vms-row checkmark">$299–499</td>
-          <td class="cross">$5K+</td>
-          <td class="cross">$3K+</td>
-          <td class="checkmark">$299</td>
-        </tr>
-        <tr>
-          <td><strong>Media Server Integration</strong></td>
-          <td class="vms-row checkmark">All Major</td>
-          <td class="checkmark">Mystique Only</td>
-          <td class="checkmark">All Major</td>
-          <td class="cross">Limited</td>
-        </tr>
-        <tr>
-          <td><strong>Calibration Speed</strong></td>
-          <td class="vms-row checkmark">5–15 min</td>
-          <td class="checkmark">10–30 min</td>
-          <td class="checkmark">15–45 min</td>
-          <td class="cross">30–60 min</td>
-        </tr>
-        <tr>
-          <td><strong>Curved Surface Support</strong></td>
-          <td class="vms-row checkmark">✓</td>
-          <td class="checkmark">✓</td>
-          <td class="checkmark">✓</td>
-          <td class="checkmark">✓</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
+  <!-- ─── WORKS WITH ────────────────────────────────── -->
+  <div class="works-with-section">
+    <p class="works-with-label">Works with</p>
+    <div class="media-server-row">
+      <div class="media-badge">TouchDesigner</div>
+      <div class="media-badge">Disguise</div>
+      <div class="media-badge">Resolume</div>
+      <div class="media-badge">Pixera</div>
+      <div class="media-badge">Notch</div>
+      <div class="media-badge">MadMapper</div>
+    </div>
+  </div>
 
-  <!-- Integrations Section -->
-  <section class="integrations" id="integrations">
-    <h2 class="section-title">Trusted by Media Servers Worldwide</h2>
+  <hr class="divider">
 
-    <div class="integrations-grid">
-      <div class="integration-badge">TouchDesigner</div>
-      <div class="integration-badge">Disguise</div>
-      <div class="integration-badge">Resolume</div>
-      <div class="integration-badge">Pixera</div>
-      <div class="integration-badge">Notch</div>
-      <div class="integration-badge">D3</div>
+  <!-- ─── COMPARISON ───────────────────────────────── -->
+  <div class="comparison-section" id="comparison">
+    <div class="section-label">04 — Comparison</div>
+    <h2>How VMS stacks up.</h2>
+    <p class="section-intro">We're not competing on features at 50× the price. We're making professional calibration accessible.</p>
+    <div class="comparison-scroll">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="vms-col">VMS</th>
+            <th>Christie Mystique</th>
+            <th>VIOSO</th>
+            <th>MadMapper</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Price (USD)</td>
+            <td class="vms-col yes">$299–499</td>
+            <td class="no">$5K–50K+</td>
+            <td class="no">$3K–15K+</td>
+            <td>$299</td>
+          </tr>
+          <tr>
+            <td>Auto-Calibration</td>
+            <td class="vms-col yes">Yes</td>
+            <td class="yes">Yes</td>
+            <td class="yes">Yes</td>
+            <td class="no">No</td>
+          </tr>
+          <tr>
+            <td>Brand Lock-In</td>
+            <td class="vms-col yes">None</td>
+            <td class="no">Christie only</td>
+            <td>Partial</td>
+            <td>None</td>
+          </tr>
+          <tr>
+            <td>MPCDI Export</td>
+            <td class="vms-col yes">Yes</td>
+            <td class="no">No</td>
+            <td class="yes">Yes</td>
+            <td class="no">No</td>
+          </tr>
+          <tr>
+            <td>3D Surface Preview</td>
+            <td class="vms-col yes">Coming</td>
+            <td class="yes">Yes</td>
+            <td class="yes">Yes</td>
+            <td class="no">No</td>
+          </tr>
+          <tr>
+            <td>Setup Time</td>
+            <td class="vms-col yes">5–15 min</td>
+            <td>10–30 min</td>
+            <td>15–45 min</td>
+            <td class="no">30–60 min</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ─── WHO IT'S FOR ─────────────────────────────── -->
+  <section id="who">
+    <div class="section-label">05 — Who It's For</div>
+    <h2>Built for people who<br>actually do this work.</h2>
+    <div class="personas-grid">
+      <div class="persona-card">
+        <p class="persona-num">01 /</p>
+        <h3>Event Production</h3>
+        <p>Rental companies and staging crews who need to calibrate fast, pack down, and move. VMS turns calibration from a half-day bottleneck into a 15-minute task.</p>
+      </div>
+      <div class="persona-card">
+        <p class="persona-num">02 /</p>
+        <h3>Permanent Installations</h3>
+        <p>Museums, galleries, and architectural teams installing for months or years. Get it right once. Re-calibrate in minutes if the surface shifts or a projector is replaced.</p>
+      </div>
+      <div class="persona-card">
+        <p class="persona-num">03 /</p>
+        <h3>Creative Studios</h3>
+        <p>VJs, artists, and design studios who want professional-grade calibration without paying enterprise licensing fees. Your rig, your workflow, your price point.</p>
+      </div>
     </div>
   </section>
 
-  <!-- Pricing Section -->
-  <section class="pricing" id="pricing">
-    <h2 class="section-title">Early Access Pricing</h2>
+  <hr class="divider">
 
-    <div class="pricing-content">
-      <p>VMS is launching with special early-access pricing for integrators, rental companies, and production studios.</p>
-
-      <div class="price-highlight">$299 – $499</div>
-      <p class="price-subtitle">One-time license | All media servers included</p>
-
-      <p>
-        Early access customers get lifetime updates, priority support, and input on feature development.
-        After official launch, pricing will increase.
-      </p>
+  <!-- ─── CTA ──────────────────────────────────────── -->
+  <div class="cta-section" id="early-access">
+    <div class="cta-block">
+      <h2>Join the Early Access Program.</h2>
+      <p>We're onboarding a limited cohort of production companies, studios, and integrators. Early access customers shape the roadmap and lock in launch pricing.</p>
+      <a href="mailto:info@contraststudio.net?subject=VMS%20Early%20Access%20Request&body=Hi%2C%20I%27d%20like%20to%20request%20early%20access%20to%20VMS." class="btn-primary">Request Early Access →</a>
     </div>
-  </section>
+  </div>
 
-  <!-- CTA Section -->
-  <section class="cta-section">
-    <h2>Ready to Revolutionize Your Projection Setup?</h2>
-    <p>Join rental companies and integrators across Southeast Asia accelerating their multi-projector production.</p>
-
-    <form class="email-form" onsubmit="handleEmailSubmit(event)">
-      <input
-        type="email"
-        class="email-input"
-        placeholder="your@email.com"
-        id="email-input"
-        required
-      >
-      <button type="submit" class="cta-button">Request Access</button>
-    </form>
-
-    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 1rem;">
-      We'll send you early access details, documentation, and a demo timeline.
-    </p>
-  </section>
-
-  <!-- Footer -->
+  <!-- ─── FOOTER ───────────────────────────────────── -->
   <footer>
-    <div class="footer-content">
-      <div class="footer-section">
-        <h4>VMS</h4>
-        <ul>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#comparison">Comparison</a></li>
-          <li><a href="#integrations">Integrations</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-        </ul>
+    <div class="footer-inner">
+      <div class="footer-brand">VMS by <span>Contrast Studio</span></div>
+      <div class="footer-meta">
+        Kuala Lumpur, Malaysia<br>
+        <a href="mailto:info@contraststudio.net">info@contraststudio.net</a> ·
+        <a href="https://contraststudio.net" target="_blank" rel="noopener">contraststudio.net</a><br>
+        © 2026 Contrast Studio. All rights reserved.
       </div>
-
-      <div class="footer-section">
-        <h4>Resources</h4>
-        <ul>
-          <li><a href="mailto:info@contraststudio.net">Support</a></li>
-          <li><a href="mailto:info@contraststudio.net">Documentation</a></li>
-          <li><a href="mailto:info@contraststudio.net">API Reference</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-section">
-        <h4>Contrast Studio</h4>
-        <ul>
-          <li><a href="https://contraststudio.net" target="_blank">Official Website</a></li>
-          <li><a href="mailto:sebastien@contraststudio.net">Contact</a></li>
-          <li>Kuala Lumpur, Malaysia</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>&copy; 2026 Contrast Studio. All rights reserved.</p>
-      <p>VMS is a product of Contrast Studio. MPCDI is an industry standard maintained by Christie Digital Systems.</p>
     </div>
   </footer>
 
+  <!-- ─── THREE.JS CDN ─────────────────────────────── -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
   <script>
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
+    /* ─── HEADER SCROLL BEHAVIOUR ──────────────────── */
+    const header = document.getElementById('site-header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    /* ─── HERO CANVAS — GRID ANIMATION ─────────────── */
+    (function initHeroCanvas() {
+      const canvas = document.getElementById('hero-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, cols, rows, pts, t = 0;
+
+      function resize() {
+        W = canvas.width = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+        cols = Math.ceil(W / 56) + 1;
+        rows = Math.ceil(H / 56) + 1;
+        pts = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            pts.push({ c, r, ox: c * 56, oy: r * 56, px: 0, py: 0 });
+          }
         }
+      }
+
+      function draw() {
+        t += 0.008;
+        ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(210,255,0,0.18)';
+        ctx.lineWidth = 0.6;
+
+        const grid = [];
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const dx = Math.sin(t + p.ox * 0.012) * 10;
+          const dy = Math.cos(t * 0.7 + p.oy * 0.01) * 8;
+          grid.push({ x: p.ox + dx, y: p.oy + dy });
+        }
+
+        // Draw horizontal lines
+        for (let r = 0; r < rows; r++) {
+          ctx.beginPath();
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const g = grid[idx];
+            if (c === 0) ctx.moveTo(g.x, g.y);
+            else ctx.lineTo(g.x, g.y);
+          }
+          ctx.stroke();
+        }
+
+        // Draw vertical lines
+        for (let c = 0; c < cols; c++) {
+          ctx.beginPath();
+          for (let r = 0; r < rows; r++) {
+            const idx = r * cols + c;
+            const g = grid[idx];
+            if (r === 0) ctx.moveTo(g.x, g.y);
+            else ctx.lineTo(g.x, g.y);
+          }
+          ctx.stroke();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize, { passive: true });
+      resize();
+      draw();
+    })();
+
+    /* ─── THREE.JS 3D CANVAS ────────────────────────── */
+    (function initThreeCanvas() {
+      const container = document.getElementById('three-canvas');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas: container, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x080808, 1);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0, 2.5, 5.5);
+      camera.lookAt(0, 0, 0);
+
+      // ─ Curved surface geometry
+      const geo = new THREE.PlaneGeometry(6, 4, 48, 32);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = Math.sin(x * 0.55) * 0.55 + Math.sin(y * 0.45) * 0.3;
+        pos.setZ(i, z);
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0xd2ff00,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.18,
       });
-    });
+      const solidMat = new THREE.MeshBasicMaterial({
+        color: 0x0b0b0b,
+        side: THREE.FrontSide,
+      });
 
-    // Email form handler
-    function handleEmailSubmit(event) {
-      event.preventDefault();
-      const email = document.getElementById('email-input').value;
+      const solidMesh = new THREE.Mesh(geo, solidMat);
+      const wireMesh = new THREE.Mesh(geo, wireMat);
+      solidMesh.rotation.x = -0.35;
+      wireMesh.rotation.x = -0.35;
+      scene.add(solidMesh);
+      scene.add(wireMesh);
 
-      // Send to Contrast Studio email
-      const subject = encodeURIComponent('VMS Early Access Request');
-      const body = encodeURIComponent(`I would like to request early access to VMS.\n\nEmail: ${email}`);
-      window.location.href = `mailto:info@contraststudio.net?subject=${subject}&body=${body}`;
+      // ─ Projection beam lines sweeping across
+      const beamGroup = new THREE.Group();
+      scene.add(beamGroup);
+      const beamMat = new THREE.LineBasicMaterial({ color: 0xd2ff00, transparent: true, opacity: 0.55 });
 
-      // Reset form
-      event.target.reset();
-    }
+      const beamCount = 8;
+      const beams = [];
+      for (let i = 0; i < beamCount; i++) {
+        const bGeo = new THREE.BufferGeometry();
+        const verts = new Float32Array(6); // 2 points
+        bGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+        const line = new THREE.Line(bGeo, beamMat.clone());
+        beamGroup.add(line);
+        beams.push({ line, offset: (i / beamCount) * Math.PI * 2 });
+      }
 
-    // Intersection observer for animation on scroll
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: '0px 0px -100px 0px'
-    };
+      // ─ Resize handler
+      function resize3D() {
+        const w = container.parentElement.clientWidth;
+        const h = container.parentElement.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
 
-    const observer = new IntersectionObserver(function(entries) {
+      window.addEventListener('resize', resize3D, { passive: true });
+      resize3D();
+
+      // ─ Mouse / touch drag
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+      let rotY = 0, rotX = -0.35;
+      let autoRotate = true;
+
+      container.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; autoRotate = false; });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        rotY += (e.clientX - prevX) * 0.006;
+        rotX += (e.clientY - prevY) * 0.004;
+        rotX = Math.max(-1, Math.min(0.2, rotX));
+        prevX = e.clientX; prevY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      container.addEventListener('touchstart', e => { isDragging = true; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; autoRotate = false; }, { passive: true });
+      container.addEventListener('touchmove', e => {
+        if (!isDragging) return;
+        rotY += (e.touches[0].clientX - prevX) * 0.006;
+        rotX += (e.touches[0].clientY - prevY) * 0.004;
+        rotX = Math.max(-1, Math.min(0.2, rotX));
+        prevX = e.touches[0].clientX; prevY = e.touches[0].clientY;
+      }, { passive: true });
+      container.addEventListener('touchend', () => { isDragging = false; });
+
+      let time3D = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        time3D += 0.012;
+
+        if (autoRotate) rotY += 0.003;
+        solidMesh.rotation.y = rotY;
+        solidMesh.rotation.x = rotX;
+        wireMesh.rotation.y = rotY;
+        wireMesh.rotation.x = rotX;
+
+        // Pulse wire opacity
+        wireMat.opacity = 0.15 + Math.sin(time3D * 0.8) * 0.06;
+
+        // Animate scan beams
+        beams.forEach(({ line, offset }, i) => {
+          const p = ((time3D * 0.45 + offset) % (Math.PI * 2)) / (Math.PI * 2);
+          const x = -3 + p * 6;
+          const verts = line.geometry.attributes.position.array;
+          // From top edge to bottom edge along the surface
+          verts[0] = x; verts[1] =  2; verts[2] = 1;
+          verts[3] = x; verts[4] = -2; verts[5] = 1;
+          line.geometry.attributes.position.needsUpdate = true;
+          // Fade near edges
+          const fade = Math.sin(p * Math.PI);
+          line.material.opacity = fade * 0.6;
+        });
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    })();
+
+    /* ─── INTERSECTION OBSERVER — FADE IN ───────────── */
+    const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          entry.target.style.opacity = '1';
-          entry.target.style.transform = 'translateY(0)';
+          entry.target.classList.add('visible');
         }
       });
-    }, observerOptions);
+    }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
 
-    // Observe problem cards and feature items
-    document.querySelectorAll('.problem-card, .feature-item, .integration-badge').forEach(el => {
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(20px)';
-      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    document.querySelectorAll(
+      '.problem-card, .feature-card, .persona-card, .solution-list li, .fade-in'
+    ).forEach((el, i) => {
+      el.style.transitionDelay = `${(i % 4) * 0.08}s`;
       observer.observe(el);
+    });
+
+    /* ─── SMOOTH SCROLL ─────────────────────────────── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
     });
   </script>
 </body>
